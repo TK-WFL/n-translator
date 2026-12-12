@@ -22,7 +22,11 @@ const env = {
 const opts = { allowedOrigins: [ORIGIN] };
 // ブラウザとやりとりする ID は「ID.署名」の形
 const S = Object.fromEntries(
-  await Promise.all(Object.entries({ PAGE, BLOCK, LOG, TABLE, ROW }).map(async ([k, id]) => [k, await signId(env, id)])),
+  await Promise.all(
+    Object.entries({ PAGE: [PAGE, "page"], BLOCK: [BLOCK, "block"], LOG: [LOG, "log"], TABLE: [TABLE, "table"], ROW: [ROW, "row"] }).map(
+      async ([k, [id, kind]]) => [k, await signId(env, id, kind)],
+    ),
+  ),
 );
 const DEFAULT_PROPS = {
   名前: { type: "title" },
@@ -295,8 +299,15 @@ test("署名のない ID・ほかの ID の署名・署名の付け替えは受�
       const res = await call("/api/notion/utterance", { ...u, ...extra });
       assert.equal(res.status, 403, JSON.stringify(extra));
     }
+    // 別の種類の ID としても使えない（表の ID をページとして、ページの ID を発言として、など）
+    for (const pageId of [S.TABLE, S.BLOCK, S.ROW, S.LOG]) {
+      assert.equal((await call("/api/notion/session/update", { pageId, minutes: 1, count: 1 })).status, 403, pageId);
+    }
+    for (const extra of [{ pageId: S.TABLE }, { pageId: S.BLOCK }, { blockId: S.PAGE }, { blockId: S.ROW }, { tableId: S.LOG }, { rowId: S.BLOCK }]) {
+      assert.equal((await call("/api/notion/utterance", { ...u, ...extra })).status, 403, JSON.stringify(extra));
+    }
     // 別の環境（キーが違う）で作った署名も通らない
-    const foreign = await signId({ ...env, ACCESS_KEY: "another-key-0000" }, PAGE);
+    const foreign = await signId({ ...env, ACCESS_KEY: "another-key-0000" }, PAGE, "page");
     assert.equal((await call("/api/notion/session/update", { pageId: foreign, minutes: 1, count: 1 })).status, 403);
     assert.equal(calls.filter((c) => c.method !== "GET").length, 0); // Notion には何も書いていない
   }));
@@ -670,4 +681,9 @@ test("Notionページを準備：続けて2回押されても、説明とボタ�
   } finally {
     m.restore();
   }
+});
+
+test("大きすぎる本文は受け付けない", async () => {
+  const res = await call("/api/notion/utterance", { pageId: S.PAGE, orig: "あ".repeat(100_001) });
+  assert.equal(res.status, 413);
 });

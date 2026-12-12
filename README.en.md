@@ -267,6 +267,7 @@ Add these in Cloudflare → **Settings** → **Variables and Secrets**, as type 
 - Found a security problem? Report it privately as described in [SECURITY.md](SECURITY.md), not in a public issue
 - Audio is processed by Soniox — see [Soniox security and privacy](https://soniox.com/docs/security-and-privacy). Let the people you talk with know that the conversation is processed in the cloud and stored in Notion
 - Setting a usage limit in the Soniox dashboard protects you in case a key ever leaks
+- Use a long random string (20+ characters) for `ACCESS_KEY`. For extra protection, a Cloudflare Rate Limiting rule (WAF) can limit how often `/api/` is called (when you serve the app from your own domain)
 
 ## Updating to a new version
 
