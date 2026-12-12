@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.1.2 — 2026-12-12
+
+Soniox の API キーの渡し方の変更に合わせた版です。**2027年1月15日までに更新してください**（それ以降、v1.1.1 以前は翻訳を始められなくなります）。設定（変数とシークレット）の変更は要りません。 / Follows Soniox's change to how the API key is sent. **Update by January 15, 2027** (after that, v1.1.1 and earlier can't start translating). No settings (variables and secrets) need to change.
+
+### 日本語
+
+**変わったこと**
+
+- Soniox の音声認識（WebSocket）に API キーを渡す方法を、接続後の最初のメッセージから、接続のとき（サブプロトコル `soniox-api-key`）に変更。Soniox によると、最初のメッセージで渡す方法は 2027-01-15 以降 401 で断られる（#20）
+- 一時キーにサブプロトコルに使えない文字（「:」など）が含まれる場合は、従来の渡し方で接続する（そのときはブラウザのコンソールに「[soniox] キーを接続のときに渡せないため…」と出る）
+
+**更新のしかた**
+
+- README の「新しい版に更新する」の手順で `v1.1.2` を取り込みます。アプリの動きに関わる変更は `public/app.js` だけです
+- 更新後に一度翻訳を始め、いつもどおり「翻訳中」になることを確かめてください
+
+### English
+
+**Changes**
+
+- The API key for Soniox speech recognition (WebSocket) is now sent when connecting (subprotocol `soniox-api-key`) instead of in the first message. According to Soniox, sending it in the first message is refused with 401 from 2027-01-15 (#20)
+- If a temporary key contains characters a subprotocol can't carry (such as `:`), the app connects the old way (the browser console then shows 「[soniox] キーを接続のときに渡せないため…」)
+
+**Updating**
+
+- Follow "Updating to a new version" in the README with `v1.1.2`. The only change to how the app works is in `public/app.js`
+- After updating, start a translation once and check that it reaches 「翻訳中」 (translating) as usual
+
 ## v1.1.1 — 2026-11-14
 
 不具合とセキュリティの点検を受けた修正版です。設定（変数とシークレット）の変更は要りません。 / Fixes from a bug and security review. No settings (variables and secrets) need to change.
