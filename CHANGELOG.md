@@ -1,5 +1,47 @@
 # Changelog
 
+## v1.1.3 — 2026-12-12
+
+不具合の修正と、API の堅牢化の版です。設定（変数とシークレット）の変更は要りません。 / Bug fix and API hardening. No settings (variables and secrets) need to change.
+
+### 日本語
+
+**直したこと**
+
+- 電話の着信などで音声の取り込みが止まっても「翻訳中」のままで、聞き取りが止まったことに気づけなかった。止まったら自動で戻し、3秒たっても戻らなければ一時停止にして理由を出す（#22）
+- 「接続中…」「再接続中…」の間に画面へ戻ったときも、画面の消灯防止を取り直す
+- README の「困ったとき」に、v1.1.1 で増えたメッセージを追加（#23）
+
+**セキュリティ**（予防的な手当てです）
+
+- ブラウザに渡す Notion の ID の署名に種類（会話のページ・表・発言など）を含め、別の種類の ID としては使えないようにした
+- アクセスキーの比較の方法を見直し、API が受け取る本文の大きさに上限を設けた
+- README に、`ACCESS_KEY` の決め方と Cloudflare の Rate Limiting ルールの案内を追加
+
+**更新のしかた**
+
+- README の「新しい版に更新する」の手順で `v1.1.3` を取り込みます
+- 更新は、会話をしていないときに行ってください。更新の瞬間に進行中の会話があると、「…はこのアプリが作ったものではありません」と出ます（「終了」して新しく始めれば直ります）
+
+### English
+
+**Fixes**
+
+- If audio capture stopped (for example because of a phone call), the app kept showing 「翻訳中」 (translating) and gave no sign that listening had stopped. It now resumes capture automatically, and pauses with an explanation if capture isn't back within 3 seconds (#22)
+- The screen wake lock is re-acquired when you return to the screen during 「接続中…」/「再接続中…」 too
+- Added the messages introduced in v1.1.1 to the README troubleshooting table (#23)
+
+**Security** (preventive hardening)
+
+- Signatures on the Notion IDs passed to the browser now include the kind of object (conversation page, table, utterance, …), so an ID can't be used as a different kind
+- Revised how the access key is compared, and capped the size of request bodies the API accepts
+- The README now explains how to choose `ACCESS_KEY` and mentions Cloudflare Rate Limiting rules
+
+**Updating**
+
+- Follow "Updating to a new version" in the README with `v1.1.3`
+- Update while no conversation is running. A conversation in progress at the moment of the update shows 「…はこのアプリが作ったものではありません」 (tap 「終了」 and start a new one)
+
 ## v1.1.2 — 2026-12-12
 
 Soniox の API キーの渡し方の変更に合わせた版です。**2027年1月15日までに更新してください**（それ以降、v1.1.1 以前は翻訳を始められなくなります）。設定（変数とシークレット）の変更は要りません。 / Follows Soniox's change to how the API key is sent. **Update by January 15, 2027** (after that, v1.1.1 and earlier can't start translating). No settings (variables and secrets) need to change.
