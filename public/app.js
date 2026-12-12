@@ -154,9 +154,10 @@ async function api(path, body, { timeoutMs } = {}) {
   return data;
 }
 
+// apiKey は、接続のときにキーを渡せなかったときだけ入れる（従来の渡し方）
 function sonioxConfig(apiKey) {
   return {
-    api_key: apiKey,
+    ...(apiKey ? { api_key: apiKey } : {}),
     model: "stt-rt-v6",
     ...audio.pipe.codec.soniox, // 音声の形式（圧縮の方式による）
     language_hints: [session.pair.me, session.pair.partner],
@@ -329,6 +330,19 @@ function stopTracks() {
   stream = null;
 }
 
+// キーは最初のメッセージではなく、接続のときに渡す（ブラウザではサブプロトコルで。
+// 最初のメッセージで渡す方法は 2027-01-15 以降 Soniox に断られる）。
+// サブプロトコルに使えない文字（「:」など）を含むキーはブラウザが受け付けないので、そのときだけ従来の渡し方にする
+function openSoniox(apiKey) {
+  try {
+    return new WebSocket(SONIOX_WS, ["soniox-api-key", apiKey]);
+  } catch (e) {
+    if (e.name !== "SyntaxError") throw e;
+    console.warn("[soniox] キーを接続のときに渡せないため、最初のメッセージで渡します");
+    return Object.assign(new WebSocket(SONIOX_WS), { keyInMessage: true });
+  }
+}
+
 async function connect(id) {
   let apiKey;
   try {
@@ -342,14 +356,14 @@ async function connect(id) {
   }
   if (id !== gen) return;
 
-  const socket = new WebSocket(SONIOX_WS);
+  const socket = openSoniox(apiKey);
   ws = socket;
   // つながらないまま止まったら閉じる（onclose からつなぎ直す）
   const opening = setTimeout(() => socket.close(), CONNECT_TIMEOUT_MS);
 
   socket.onopen = () => {
     clearTimeout(opening);
-    socket.send(JSON.stringify(sonioxConfig(apiKey)));
+    socket.send(JSON.stringify(sonioxConfig(socket.keyInMessage ? apiKey : undefined)));
     socket.configured = true;
     audio?.pipe?.uplink.attach(socket); // ここから音声を流す（切れている間にためた分から）
     if (id === gen) {
