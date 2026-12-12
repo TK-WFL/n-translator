@@ -252,7 +252,9 @@ Add these in Cloudflare → **Settings** → **Variables and Secrets**, as type 
 | 「アクセスキーがないか、違います」 (missing or wrong access key) during a conversation | `ACCESS_KEY` was changed. Reopen the page and register the new key |
 | 「Notion 403」, 「Notion 401」 and similar errors | Check that Read / Update / Insert content are on in the connection's Capabilities, and that `NOTION_TOKEN` is correct (and current, if you regenerated it) |
 | 「マイクを使えませんでした」 (couldn't use the microphone) | Allow the microphone for Safari in iPhone Settings. In an in-app browser, reopen in Safari |
-| It switches to 「一時停止中」 (paused) by itself | 5 minutes of silence, you left the screen, or the microphone became unavailable. Tap 「再開」 to continue |
+| It switches to 「一時停止中」 (paused) by itself | 5 minutes of silence, you left the screen, the microphone became unavailable, or audio capture was interrupted (for example by a phone call). Tap 「再開」 to continue |
+| 「3分以上つながらなかったため止めました」 (stopped after more than 3 minutes without a connection) | There was no connection for 3 minutes before anything was said. Move somewhere with a better signal and tap 「翻訳を開始」 again |
+| 「Notion から応答がありませんでした」 (no response from Notion) or 「Notion への保存が終わりませんでした」 (saving to Notion didn't finish) | Notion is slow or down; it usually recovers shortly. Open the conversation page and check that it is logged up to the last utterance ([Notion status](https://www.notion-status.com/)) |
 | Certain words are misheard | Add them to 「用語」 (terms) |
 | Two 「翻訳ログ」 databases appear | Rename the database back to 「翻訳ログ」 and delete the new one |
 

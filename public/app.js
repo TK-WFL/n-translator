@@ -280,8 +280,22 @@ async function startAudio(ctx) {
   sink.gain.value = 0;
   sink.connect(ctx.destination);
   audio = { ctx, source, analyser, sink, pipe: null };
+  ctx.onstatechange = () => audioInterrupted(ctx);
   await buildPipe(await pickCodec(ctx.sampleRate, CODEC));
   await ctx.resume();
+}
+
+// 電話の着信などで音声の取り込みが止まったら戻す。3秒たっても戻らなければ一時停止にして知らせる
+// （止まったまま「翻訳中」と出し続けない）
+let interruptTimer = 0;
+function audioInterrupted(ctx) {
+  if (audio?.ctx !== ctx || ctx.state === "running" || ctx.state === "closed") return;
+  if (!["connecting", "live", "reconnecting"].includes(state)) return;
+  ctx.resume().catch(() => {});
+  clearTimeout(interruptTimer);
+  interruptTimer = setTimeout(() => {
+    if (audio?.ctx === ctx && ctx.state !== "running") pause("interrupted");
+  }, 3000);
 }
 
 // マイク → 間引き（16kHz 前後）→ 圧縮 → 送り手（Uplink）
@@ -487,6 +501,7 @@ async function pause(reason) {
     silence: `${formatSpan(SILENCE_MS)}声が聞こえなかったので一時停止しました。続けるときは「再開」、終わるときは「終了」を押してください。`,
     hidden: "画面を離れたので一時停止しました。「再開」で続きから翻訳します。",
     mic: "マイクが使えなくなったので一時停止しました。「再開」で続きから翻訳します。",
+    interrupted: "音声の取り込みが止まったので一時停止しました（電話の着信など）。「再開」で続きから翻訳します。",
   };
   if (notices[reason]) showNotice(notices[reason], "info");
   saveStats();
@@ -1235,10 +1250,10 @@ if (EMBEDDED) {
       if (PAUSE_WHEN_HIDDEN && !DEMO && ["connecting", "live", "reconnecting"].includes(state)) pause("hidden");
       return;
     }
-    if (state === "live") {
+    if (["connecting", "live", "reconnecting"].includes(state)) {
       audio?.ctx.resume().catch(() => {});
-      requestWakeLock();
-      runMeter();
+      requestWakeLock(); // 画面を離れると外れるので取り直す（つなぎ直しの間も）
+      if (state === "live") runMeter();
     }
   });
   // 開いている画面のアドレス欄に登録リンクを貼ったとき（# の後ろだけ変わると読み込み直されない）
